@@ -4,7 +4,16 @@ export default defineNuxtConfig({
   ssr: false,
   ui: { colorMode: false },
   fonts: { providers: { google: false, googleicons: false } },
-  runtimeConfig: { adminApiToken: '', mysqlUrl: '', cosSecretId: '', cosSecretKey: '', cosBucketUrl: '', cosPublicBaseUrl: '', portalOrigin: '' },
+  runtimeConfig: {
+    adminApiToken: '',
+    mysqlUrl: '',
+    cosSecretId: '',
+    cosSecretKey: '',
+    cosBucketUrl: '',
+    cosPublicBaseUrl: '',
+    portalOrigin: '',
+    public: { portalOrigin: 'https://cerotdweb.cerotd.com' }
+  },
   routeRules: { '/admin/**': { ssr: false } },
   css: ['~/assets/css/main.css'],
   typescript: { strict: true }

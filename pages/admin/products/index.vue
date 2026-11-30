@@ -33,7 +33,7 @@
         </template>
         <template #actions-cell="{ row }">
           <div class="flex justify-end gap-1">
-            <UButton :to="`/products/${row.original.slug}`" target="_blank" color="primary" variant="ghost" size="xs">{{
+            <UButton :to="`${portalOrigin}/products/${row.original.slug}`" target="_blank" color="primary" variant="ghost" size="xs">{{
               '查看' }}</UButton>
             <UButton color="neutral" variant="ghost" size="xs" @click="startEdit(row.original)">{{
               '编辑' }}</UButton>
@@ -108,6 +108,7 @@
 
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
+const portalOrigin = useRuntimeConfig().public.portalOrigin
 definePageMeta({
   layout: 'admin'
 })
