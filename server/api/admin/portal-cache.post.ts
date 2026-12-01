@@ -23,9 +23,14 @@ export default defineApiHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: '腾讯云配置未完成。' })
   }
 
-  const origin = new URL(config.portalOrigin)
-  if (origin.hostname !== 'cerotdweb.cerotd.com') {
-    throw createError({ statusCode: 500, statusMessage: '网站地址配置必须是 cerotdweb.cerotd.com。' })
+  let origin: URL
+  try {
+    origin = new URL(config.portalOrigin)
+  } catch {
+    throw createError({ statusCode: 500, statusMessage: '门户地址配置无效。' })
+  }
+  if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) {
+    throw createError({ statusCode: 500, statusMessage: '门户地址必须是 HTTPS 网站根地址。' })
   }
 
   const client = new CdnClient.Client({
