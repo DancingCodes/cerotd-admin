@@ -24,8 +24,8 @@ export default defineApiHandler(async (event) => {
   }
 
   const origin = new URL(config.portalOrigin)
-  if (origin.hostname !== 'cerotd.dancingcodes.cn') {
-    throw createError({ statusCode: 500, statusMessage: '网站地址配置必须是 cerotd.dancingcodes.cn。' })
+  if (origin.hostname !== 'cerotdweb.cerotd.com') {
+    throw createError({ statusCode: 500, statusMessage: '网站地址配置必须是 cerotdweb.cerotd.com。' })
   }
 
   const client = new CdnClient.Client({
