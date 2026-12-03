@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     cosBucketUrl: '',
     cosPublicBaseUrl: '',
     portalOrigin: '',
-    public: { portalOrigin: 'https://cerotdweb.cerotd.com' }
+    public: { portalOrigin: 'https://www.cerotd.com' }
   },
   routeRules: { '/admin/**': { ssr: false } },
   css: ['~/assets/css/main.css'],
