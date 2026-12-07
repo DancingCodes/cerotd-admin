@@ -45,7 +45,7 @@ export default defineApiHandler(async (event) => {
     let preheatUrls: string[] = []
 
     if (mode === 'data') {
-      const paths = ['/products', '/news', '/api/products', '/api/news', '/api/news-categories']
+      const paths = ['/products', '/news']
       const urls = [...new Set(paths.map(path => new URL(path, origin).toString()))]
       refreshed = urls.length
       preheatUrls = ['/products', '/news'].map(path => new URL(path, origin).toString())
