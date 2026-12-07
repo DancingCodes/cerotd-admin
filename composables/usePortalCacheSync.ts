@@ -1,4 +1,4 @@
-type PortalCacheMode = 'products' | 'news' | 'assets'
+type PortalCacheMode = 'data' | 'assets'
 
 export function usePortalCacheSync() {
   const syncing = useState<PortalCacheMode | null>('portal-cache-syncing', () => null)
@@ -7,9 +7,8 @@ export function usePortalCacheSync() {
     if (syncing.value) return
 
     const labels = {
-      products: { confirm: '确定刷新产品页面和接口缓存，并重新预热产品页面吗？', success: '产品缓存已刷新' },
-      news: { confirm: '确定刷新新闻页面和接口缓存，并重新预热新闻页面吗？', success: '新闻缓存已刷新' },
-      assets: { confirm: '确定清空全站 CDN 缓存，并预热首页资源吗？刷新后部分资源首次访问可能需要回源。', success: '资源缓存已刷新' }
+      data: { confirm: '确定刷新产品和新闻列表页缓存，并重新预热列表页吗？', success: '数据缓存已刷新' },
+      assets: { confirm: '确定清空全站 CDN 缓存，并预热首页资源吗？刷新后部分资源首次访问可能需要回源。', success: '全站资源缓存已刷新' }
     } satisfies Record<PortalCacheMode, { confirm: string; success: string }>
 
     if (!window.confirm(labels[mode].confirm)) return
