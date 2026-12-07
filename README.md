@@ -4,7 +4,7 @@
 
 1. 在 MySQL 8 执行 `database-schema.sql`。
 2. 复制 `.env.example` 为 `.env`，填写数据库、后台令牌、COS 和门户来源域名。`NUXT_PORTAL_ORIGIN` 与 `NUXT_PUBLIC_PORTAL_ORIGIN` 应设置为 `https://www.cerotd.com`。
-3. 安装依赖后运行 `npm run dev`，访问 `/admin`。
+3. 安装依赖后运行 `npm run dev`，访问 `/`。
 
 产品与分类数据已导入 MySQL，产品图片存于腾讯云 COS 的 `cerotd/` 目录。页面文案跟随门户代码维护。
 

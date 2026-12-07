@@ -14,7 +14,6 @@ export default defineNuxtConfig({
     portalOrigin: '',
     public: { portalOrigin: 'https://www.cerotd.com' }
   },
-  routeRules: { '/admin/**': { ssr: false } },
   css: ['~/assets/css/main.css'],
   typescript: { strict: true }
 })

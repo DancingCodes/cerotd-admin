@@ -10,9 +10,9 @@ export async function apiFetch<T>(request: string, options: Record<string, unkno
 
   if (response.code !== 200) {
     if (import.meta.client) {
-      if (response.code === 401 && useRoute().path.startsWith('/admin')) {
+      if (response.code === 401 && useRoute().path !== '/') {
         useAdminAuth().clearToken()
-        navigateTo('/admin')
+        navigateTo('/')
       }
       useToast().add({ title: response.msg, color: 'error' })
     }
