@@ -1,7 +1,7 @@
 import * as CdnClient from 'tencentcloud-sdk-nodejs-cdn/tencentcloud/services/cdn/v20180606/cdn_client.js'
 import { homepagePreheatUrls } from '../../utils/portal-preheat'
 
-type SyncMode = 'content' | 'assets'
+type SyncMode = 'products' | 'news' | 'assets'
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -14,7 +14,7 @@ export default defineApiHandler(async (event) => {
 
   const body = await readBody<{ mode?: SyncMode }>(event)
   const mode = body?.mode
-  if (mode !== 'content' && mode !== 'assets') {
+  if (mode !== 'products' && mode !== 'news' && mode !== 'assets') {
     throw createError({ statusCode: 500, statusMessage: '请选择缓存刷新类型。' })
   }
 
@@ -44,29 +44,35 @@ export default defineApiHandler(async (event) => {
     let refreshed = 0
     let preheatUrls: string[] = []
 
-    if (mode === 'content') {
-      const [products, news, productCategories, newsCategories] = await Promise.all([
-        mysqlDb.list<{ slug: string; is_published: number }>('SELECT slug, is_published FROM products'),
-        mysqlDb.list<{ slug: string; is_published: number }>('SELECT slug, is_published FROM news'),
-        mysqlDb.list<{ slug: string }>('SELECT slug FROM products_categories'),
-        mysqlDb.list<{ slug: string }>('SELECT slug FROM news_categories')
-      ])
+    if (mode === 'products' || mode === 'news') {
+      const isProducts = mode === 'products'
+      const [items, categories] = isProducts
+        ? await Promise.all([
+            mysqlDb.list<{ slug: string; is_published: number }>('SELECT slug, is_published FROM products'),
+            mysqlDb.list<{ slug: string }>('SELECT slug FROM products_categories')
+          ])
+        : await Promise.all([
+            mysqlDb.list<{ slug: string; is_published: number }>('SELECT slug, is_published FROM news'),
+            mysqlDb.list<{ slug: string }>('SELECT slug FROM news_categories')
+          ])
 
+      const basePath = isProducts ? '/products' : '/news'
       const pagePaths = [
-        '/products', '/news',
-        ...productCategories.map(({ slug }) => `/products?category=${encodeURIComponent(slug)}`),
-        ...newsCategories.map(({ slug }) => `/news?category=${encodeURIComponent(slug)}`)
+        basePath,
+        ...categories.map(({ slug }) => `${basePath}?category=${encodeURIComponent(slug)}`)
       ]
-      const apiPaths = [
-        '/api/products', '/api/news', '/api/news-categories'
-      ]
+      const apiPaths = isProducts
+        ? ['/api/products']
+        : ['/api/news', '/api/news-categories']
       const urls = [...new Set([...pagePaths, '/sitemap.xml', ...apiPaths].map(path => new URL(path, origin).toString()))]
-      const contentPaths = ['/products/', '/news/', '/api/products/', '/api/news/'].map(path => new URL(path, origin).toString())
+      const contentPaths = [
+        `${basePath}/`,
+        ...(isProducts ? ['/api/products/'] : ['/api/news/'])
+      ].map(path => new URL(path, origin).toString())
       refreshed = urls.length + contentPaths.length
       preheatUrls = [...new Set([
         ...pagePaths,
-        ...products.filter(item => item.is_published === 1).map(({ slug }) => `/products/${encodeURIComponent(slug)}`),
-        ...news.filter(item => item.is_published === 1).map(({ slug }) => `/news/${encodeURIComponent(slug)}`)
+        ...items.filter(item => item.is_published === 1).map(({ slug }) => `${basePath}/${encodeURIComponent(slug)}`)
       ].map(path => new URL(path, origin).toString()))]
 
       for (const batch of chunks(urls, 100)) {

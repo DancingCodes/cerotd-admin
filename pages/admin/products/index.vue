@@ -1,6 +1,6 @@
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto_auto_auto] lg:items-center">
+    <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_auto_auto_auto_auto] lg:items-center">
       <UInput v-model="searchInput" type="search" class="w-full" placeholder="搜索名称"
         @keyup.enter="applyFilters" />
       <USelect v-model="filterCategory" :items="categoryOptions" class="w-full" />
@@ -8,6 +8,8 @@
       <UButton class="w-full justify-center lg:w-auto" color="neutral" variant="soft" @click="applyFilters">搜索</UButton>
       <UButton v-if="selectedSlugs.length" class="w-full justify-center lg:w-auto" color="error" :loading="batchDeleting" @click="removeSelected">
         批量删除 · {{ selectedSlugs.length }}</UButton>
+      <UButton class="w-full justify-center lg:w-auto" variant="soft" :loading="syncing === 'products'" :disabled="Boolean(syncing)" @click="syncPortal('products')">
+        刷新产品缓存</UButton>
       <UButton class="w-full justify-center lg:w-auto" :disabled="!categories.length" @click="startCreate">新建产品</UButton>
     </div>
 
@@ -109,6 +111,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 const portalOrigin = useRuntimeConfig().public.portalOrigin
+const { syncing, syncPortal } = usePortalCacheSync()
 definePageMeta({
   layout: 'admin'
 })
