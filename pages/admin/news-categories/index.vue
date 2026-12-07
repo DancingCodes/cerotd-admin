@@ -1,9 +1,12 @@
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto_auto]">
+    <div class="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto_auto_auto]">
       <UInput v-model="searchInput" type="search" class="w-full"
         placeholder="搜索名称" @keyup.enter="applyFilters" />
       <UButton class="w-full justify-center sm:w-auto" color="neutral" variant="soft" @click="applyFilters">搜索
+      </UButton>
+      <UButton class="w-full justify-center sm:w-auto" variant="soft" :loading="syncing === 'news'" :disabled="Boolean(syncing)" @click="syncPortal('news')">
+        刷新新闻缓存
       </UButton>
       <UButton class="w-full justify-center sm:w-auto" @click="startCreate">新建分类</UButton>
     </div>
@@ -68,6 +71,7 @@ type CategoryItem = {
 }
 
 const lt = useLocalized()
+const { syncing, syncPortal } = usePortalCacheSync()
 const pending = ref(true)
 const items = ref<CategoryItem[]>([])
 const searchInput = ref('')
