@@ -56,7 +56,7 @@
     </UCard>
 
 
-    <UModal v-model:open="formOpen" :dismissible="false" :title="editingSlug ? '编辑文章' : '创建文章'"
+    <UModal v-model:open="formOpen" :dismissible="false" :title="form.slug ? '编辑文章' : '创建文章'"
       scrollable :ui="{ content: 'w-[calc(100vw-2rem)] max-w-7xl' }">
       <template #body>
         <UForm :state="form" :validate="validateForm" class="grid grid-cols-1 gap-4 lg:grid-cols-4" @submit="save">
@@ -73,7 +73,7 @@
             <USelect v-model="form.isPublished" :items="publishOptions" class="w-full" />
           </UFormField>
           <UFormField class="col-span-full" :label="'封面'" name="coverUrl" required>
-            <UFileUpload :model-value="coverUploadItem" :accept="imageAccept"
+            <UFileUpload :model-value="coverUploadItem" :accept="ADMIN_IMAGE_ACCEPT"
               :label="uploadingCover ? '上传中...' : (form.coverUrl ? '更换图片' : '上传图片')"
               :disabled="uploadingCover || saving" @update:model-value="onCoverUpload" />
           </UFormField>
@@ -85,7 +85,7 @@
           </UFormField>
           <div class="col-span-full">
             <div class="mb-1.5 text-3.25 font-semibold text-gray-600">图片</div>
-            <UFileUpload :model-value="imageUploadItems" :accept="imageAccept" multiple
+            <UFileUpload :model-value="imageUploadItems" :accept="ADMIN_IMAGE_ACCEPT" multiple
               :label="uploadingImages ? '上传中...' : '上传图片'"
               :disabled="uploadingImages || saving" @update:model-value="onImageUpload" />
           </div>
@@ -130,27 +130,27 @@ type CategoryItem = {
 
 const categories = ref<CategoryItem[]>([])
 const newsCategoryOptions = computed(() => categories.value.map(category => ({ label: lt(category.name), value: category.slug })))
-const publishOptions = computed(() => [
+const publishOptions = [
   { label: '是', value: true },
   { label: '否', value: false }
-])
+]
 const categoryOptions = computed(() => [
   { label: '全部分类', value: 'all' },
   ...categories.value.map(category => ({ label: lt(category.name), value: category.slug }))
 ])
-const statusOptions = computed(() => [
+const statusOptions = [
   { label: '全部状态', value: 'all' },
   { label: '已发布', value: 'published' },
   { label: '未发布', value: 'draft' }
-])
-const columns = computed<TableColumn<NewsItem>[]>(() => [
+]
+const columns: TableColumn<NewsItem>[] = [
   { id: 'select', header: '', meta: { style: { th: { width: '3rem' }, td: { width: '3rem' } } } },
   { accessorKey: 'title', header: '名称' },
   { id: 'category', header: '分类' },
   { accessorKey: 'publishedAt', header: '发布时间' },
   { id: 'status', header: '状态' },
   { id: 'actions', header: '' }
-])
+]
 const selectedSlugs = ref<string[]>([])
 const batchDeleting = ref(false)
 const allSelected = computed(() => items.value.length > 0 && items.value.every((item) => selectedSlugs.value.includes(item.slug)))
@@ -165,12 +165,10 @@ const pageSize = ref(20)
 const total = ref(0)
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
 const formOpen = ref(false)
-const editingSlug = ref('')
-
 const form = reactive({
+  slug: '',
   titleEn: '',
   titleZh: '',
-  slug: '',
   category: 'company',
   bodyEn: '',
   bodyZh: '',
@@ -180,75 +178,27 @@ const form = reactive({
   isPublished: false
 })
 
-const imageAccept = 'image/jpeg,image/png,image/webp,image/gif,image/avif'
-const uploadingCover = ref(false)
-const uploadingImages = ref(false)
+const { uploadingCover, uploadingImages, uploadCover, uploadImages } = useAdminImageUpload()
 const saving = ref(false)
-
-type UploadedImage = {
-  name: string
-  avatar: { src: string }
-}
-
-function uploadedImage(url: string): UploadedImage {
-  return {
-    name: url.split('/').pop() || 'image',
-    avatar: { src: url }
-  }
-}
 
 const coverUploadItem = computed(() => form.coverUrl ? uploadedImage(form.coverUrl) : null)
 const imageUploadItems = computed(() => form.images.map(uploadedImage))
 
-async function uploadImage(file: File) {
-  const body = new FormData()
-  body.append('file', await compressUploadImage(file))
-  const result = await apiFetch<{ url: string }>('/api/upload', {
-    method: 'POST',
-    body
-  })
-  return result.url
-}
-
-async function onCoverUpload(value: File | UploadedImage | null | undefined) {
+async function onCoverUpload(value: ImageUploadValue) {
   if (uploadingCover.value || saving.value) return
   if (!value) {
     form.coverUrl = ''
     return
   }
-  if (!(value instanceof File)) {
-    form.coverUrl = value.avatar.src
-    return
-  }
-
-  uploadingCover.value = true
   try {
-    form.coverUrl = await uploadImage(value)
+    form.coverUrl = await uploadCover(value)
   } catch {
-  } finally {
-    uploadingCover.value = false
   }
 }
 
 async function onImageUpload(value: Array<File | UploadedImage> | null | undefined) {
   if (uploadingImages.value || saving.value) return
-  const entries = value || []
-  const retained = entries.filter((item): item is UploadedImage => !(item instanceof File)).map(item => item.avatar.src)
-  const files = entries.filter((item): item is File => item instanceof File)
-  if (!files.length) {
-    form.images = retained
-    return
-  }
-  uploadingImages.value = true
-  try {
-    const uploaded: string[] = []
-    for (const file of files) uploaded.push(await uploadImage(file))
-    form.images = [...retained, ...uploaded]
-  } catch {
-    form.images = retained
-  } finally {
-    uploadingImages.value = false
-  }
+  form.images = await uploadImages(value)
 }
 
 function categoryLabel(slug: string) {
@@ -269,9 +219,9 @@ function fromLocalInput(value: string) {
 
 function resetForm() {
   Object.assign(form, {
+    slug: '',
     titleEn: '',
     titleZh: '',
-    slug: '',
     category: '',
     bodyEn: '',
     bodyZh: '',
@@ -339,18 +289,16 @@ async function startCreate() {
     toast.add({ title: '请先创建新闻分类，再添加新闻。', color: 'warning' })
     return
   }
-  editingSlug.value = ''
   resetForm()
   if (categories.value[0]) form.category = categories.value[0].slug
   formOpen.value = true
 }
 
 function startEdit(item: NewsItem) {
-  editingSlug.value = item.slug
   Object.assign(form, {
+    slug: item.slug,
     titleEn: item.title.en,
     titleZh: item.title.zh,
-    slug: item.slug,
     category: item.category,
     bodyEn: item.body.en,
     bodyZh: item.body.zh,
@@ -391,8 +339,8 @@ async function save() {
   }
 
   try {
-    if (editingSlug.value) {
-      await apiFetch(`/api/news/${editingSlug.value}`, {
+    if (form.slug) {
+      await apiFetch(`/api/news/${form.slug}`, {
         method: 'PUT',
         body: payload
       })

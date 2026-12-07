@@ -69,25 +69,25 @@ const totalPages = computed(() => Math.max(1, Math.ceil(total.value / pageSize))
 const status = ref<StatusFilter>('all')
 const range = ref<RangeFilter>('all')
 
-const columns = computed<TableColumn<InquiryItem>[]>(() => [
+const columns: TableColumn<InquiryItem>[] = [
   { accessorKey: 'name', header: '姓名' },
   { id: 'contact', header: '邮箱' },
   { id: 'message', header: '留言内容' },
   { accessorKey: 'createdAt', header: '提交时间' },
   { id: 'status', header: '状态' },
   { id: 'actions', header: '' }
-])
-const statusFilters = computed(() => [
+]
+const statusFilters = [
   { value: 'all' as const, label: '全部' },
   { value: 'unread' as const, label: '未读' },
   { value: 'read' as const, label: '已读' }
-])
-const rangeFilters = computed(() => [
+]
+const rangeFilters = [
   { value: 'all' as const, label: '全部时间' },
   { value: 'today' as const, label: '今天' },
   { value: '7d' as const, label: '近 7 天' },
   { value: '30d' as const, label: '近 30 天' }
-])
+]
 
 function formatDateTime(value: string) { return value ? value.slice(0, 16).replace("T", " ") : "" }
 
@@ -103,11 +103,11 @@ async function load() {
   } finally { pending.value = false }
 }
 
-async function setRead(item: InquiryItem, isRead: boolean, reload = true) {
+async function setRead(item: InquiryItem, isRead: boolean) {
   try {
     await apiFetch('/api/inquiries/' + item.id, { method: 'PATCH', body: { isRead } })
     item.isRead = isRead
-    if (reload && (status.value === 'unread' || status.value === 'read')) await load()
+    if (status.value === 'unread' || status.value === 'read') await load()
   } catch { }
 }
 

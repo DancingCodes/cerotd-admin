@@ -29,7 +29,7 @@
     </UCard>
 
     <UModal v-model:open="formOpen" :dismissible="false"
-      :title="editingSlug ? '编辑分类' : '新建分类'"
+      :title="form.slug ? '编辑分类' : '新建分类'"
       :ui="{ content: 'max-w-2xl' }">
       <template #body>
         <UForm :state="form" :validate="validateForm" class="grid grid-cols-2 gap-4" @submit="save">
@@ -73,8 +73,6 @@ const items = ref<CategoryItem[]>([])
 const searchInput = ref('')
 const search = ref('')
 const formOpen = ref(false)
-const editingSlug = ref('')
-
 const emptyForm = () => ({
   slug: '',
   nameEn: '',
@@ -83,11 +81,11 @@ const emptyForm = () => ({
 })
 
 const form = reactive(emptyForm())
-const columns = computed<TableColumn<CategoryItem>[]>(() => [
+const columns: TableColumn<CategoryItem>[] = [
   { accessorKey: 'name', header: '名称' },
   { accessorKey: 'sortOrder', header: '排序' },
   { id: 'actions', header: '' }
-])
+]
 const filteredItems = computed(() => {
   const keyword = search.value.trim().toLowerCase()
   if (!keyword) return items.value
@@ -113,13 +111,11 @@ async function load() {
 }
 
 function startCreate() {
-  editingSlug.value = ''
   Object.assign(form, emptyForm())
   formOpen.value = true
 }
 
 function startEdit(item: CategoryItem) {
-  editingSlug.value = item.slug
   Object.assign(form, {
     slug: item.slug,
     nameEn: item.name.en,
@@ -148,8 +144,8 @@ async function save() {
   }
 
   try {
-    if (editingSlug.value) {
-      await apiFetch(`/api/news-categories/${editingSlug.value}`, {
+    if (form.slug) {
+      await apiFetch(`/api/news-categories/${form.slug}`, {
         method: 'PUT',
         body: payload
       })

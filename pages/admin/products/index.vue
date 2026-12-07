@@ -50,7 +50,7 @@
     </UCard>
 
     <UModal v-model:open="formOpen" :dismissible="false"
-      :title="editingSlug ? '编辑产品' : '新建产品'" scrollable
+      :title="form.slug ? '编辑产品' : '新建产品'" scrollable
       :ui="{ content: 'w-[calc(100vw-2rem)] max-w-7xl' }">
       <template #body>
         <UForm :state="form" :validate="validateForm" class="grid grid-cols-1 gap-4 lg:grid-cols-4" @submit="save">
@@ -80,13 +80,13 @@
           </UFormField>
           <div class="min-w-0 lg:col-span-2">
             <div class="mb-1.5 text-3.25 font-semibold text-gray-600">{{ '封面' }}</div>
-            <UFileUpload :model-value="coverUploadItem" :accept="imageAccept"
+            <UFileUpload :model-value="coverUploadItem" :accept="ADMIN_IMAGE_ACCEPT"
               :label="uploadingCover ? '上传中...' : (form.coverUrl ? '更换图片' : '上传图片')"
               :disabled="uploadingCover || saving" @update:model-value="onCoverUpload" />
           </div>
           <div class="min-w-0 lg:col-span-2">
             <div class="mb-1.5 text-3.25 font-semibold text-gray-600">{{ '图片' }}</div>
-            <UFileUpload :model-value="imageUploadItems" :accept="imageAccept"
+            <UFileUpload :model-value="imageUploadItems" :accept="ADMIN_IMAGE_ACCEPT"
               :label="uploadingImages ? '上传中...' : '上传图片'" multiple
               :disabled="uploadingImages || saving" @update:model-value="onImageUpload" />
           </div>
@@ -151,29 +151,27 @@ const categories = ref<CategoryItem[]>([])
 const productCategoryOptions = computed(() => [
   ...categories.value.map(category => ({ label: lt(category.name), value: category.slug }))
 ])
-const publishOptions = computed(() => [
+const publishOptions = [
   { label: '是', value: true },
   { label: '否', value: false }
-])
+]
 const categoryOptions = computed(() => [
   { label: '全部分类', value: 'all' },
   ...categories.value.map(category => ({ label: lt(category.name), value: category.slug }))
 ])
-const statusOptions = computed(() => [
+const statusOptions = [
   { label: '全部状态', value: 'all' },
   { label: '已发布', value: 'published' },
   { label: '未发布', value: 'draft' }
-])
-const columns = computed<TableColumn<ProductItem>[]>(() => [
+]
+const columns: TableColumn<ProductItem>[] = [
   { id: 'select', header: '', meta: { style: { th: { width: '3rem' }, td: { width: '3rem' } } } },
   { accessorKey: 'name', header: '名称' },
   { id: 'category', header: '所属分类' },
   { id: 'status', header: '状态' },
   { id: 'actions', header: '', meta: { style: { th: { width: '12rem' }, td: { width: '12rem' } } } }
-])
+]
 const formOpen = ref(false)
-const editingSlug = ref('')
-
 type ProductForm = {
   slug: string
   categorySlug: string
@@ -207,81 +205,27 @@ const emptyForm = (): ProductForm => ({
 })
 
 const form = reactive(emptyForm())
-const imageAccept = 'image/jpeg,image/png,image/webp,image/gif,image/avif'
-const uploadingCover = ref(false)
-const uploadingImages = ref(false)
+const { uploadingCover, uploadingImages, uploadCover, uploadImages } = useAdminImageUpload()
 const saving = ref(false)
-
-type UploadedImage = {
-  name: string
-  avatar: { src: string }
-}
-
-function uploadedImage(url: string): UploadedImage {
-  return {
-    name: url.split('/').pop() || 'image',
-    avatar: { src: url }
-  }
-}
 
 const coverUploadItem = computed(() => form.coverUrl ? uploadedImage(form.coverUrl) : null)
 const imageUploadItems = computed(() => form.images.map(uploadedImage))
 
-async function uploadImage(file: File) {
-  const body = new FormData()
-  body.append('file', await compressUploadImage(file))
-  const result = await apiFetch<{ url: string }>('/api/upload', {
-    method: 'POST',
-    body
-  })
-  return result.url
-}
-
-async function onCoverUpload(value: File | UploadedImage | null | undefined) {
+async function onCoverUpload(value: ImageUploadValue) {
   if (uploadingCover.value || saving.value) return
   if (!value) {
     form.coverUrl = ''
     return
   }
-  if (!(value instanceof File)) {
-    form.coverUrl = value.avatar.src
-    return
-  }
-
-  uploadingCover.value = true
   try {
-    form.coverUrl = await uploadImage(value)
+    form.coverUrl = await uploadCover(value)
   } catch {
-  } finally {
-    uploadingCover.value = false
   }
 }
 
 async function onImageUpload(value: Array<File | UploadedImage> | null | undefined) {
   if (uploadingImages.value || saving.value) return
-  const entries = value || []
-  const retained = entries
-    .filter((item): item is UploadedImage => !(item instanceof File))
-    .map((item) => item.avatar.src)
-  const newFiles = entries.filter((item): item is File => item instanceof File)
-
-  if (!newFiles.length) {
-    form.images = retained
-    return
-  }
-
-  uploadingImages.value = true
-  try {
-    const uploaded: string[] = []
-    for (const file of newFiles) {
-      uploaded.push(await uploadImage(file))
-    }
-    form.images = [...retained, ...uploaded]
-  } catch {
-    form.images = retained
-  } finally {
-    uploadingImages.value = false
-  }
+  form.images = await uploadImages(value)
 }
 
 function linesToArray(text: string) {
@@ -339,14 +283,12 @@ function applyFilters() {
 }
 
 function startCreate() {
-  editingSlug.value = ''
   Object.assign(form, emptyForm())
   form.categorySlug = categories.value[0]?.slug || ''
   formOpen.value = true
 }
 
 function startEdit(item: ProductItem) {
-  editingSlug.value = item.slug
   Object.assign(form, {
     slug: item.slug,
     categorySlug: item.category?.slug || '',
@@ -396,8 +338,8 @@ async function save() {
   }
 
   try {
-    if (editingSlug.value) {
-      await apiFetch(`/api/products/${editingSlug.value}`, {
+    if (form.slug) {
+      await apiFetch(`/api/products/${form.slug}`, {
         method: 'PUT',
         body: payload
       })

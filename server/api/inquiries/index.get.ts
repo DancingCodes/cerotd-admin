@@ -51,10 +51,7 @@ export default defineApiHandler(async (event) => {
     total = rows.length
   }
 
-  const unreadRow = await mysqlDb.one<{ count: number }>('SELECT COUNT(*) AS count FROM inquiries WHERE is_read = 0')
-
   return {
-    unreadCount: Number(unreadRow?.count || 0),
     total,
     page: paging.enabled ? paging.page : 1,
     pageSize: paging.enabled ? paging.pageSize : total,
