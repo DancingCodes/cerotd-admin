@@ -45,10 +45,11 @@ export default defineApiHandler(async (event) => {
     let preheatUrls: string[] = []
 
     if (mode === 'data') {
-      const paths = ['/products', '/news', '/sitemap.xml']
+      const paths = ['/products', '/news', '/sitemap.xml', '/api/products', '/api/news']
       const urls = [...new Set(paths.map(path => new URL(path, origin).toString()))]
       refreshed = urls.length
-      preheatUrls = ['/products', '/news'].map(path => new URL(path, origin).toString())
+      preheatUrls = ['/products', '/news', '/api/products', '/api/news']
+        .map(path => new URL(path, origin).toString())
 
       for (const batch of chunks(urls, 100)) {
         const purge = await client.PurgeUrlsCache({ Urls: batch })
