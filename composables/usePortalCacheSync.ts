@@ -7,8 +7,8 @@ export function usePortalCacheSync() {
     if (syncing.value) return
 
     const labels = {
-      data: { confirm: '确定刷新产品和新闻列表页缓存，并重新预热列表页吗？', success: '数据缓存已刷新' },
-      assets: { confirm: '确定清空全站 CDN 缓存，并预热首页资源吗？刷新后部分资源首次访问可能需要回源。', success: '全站资源缓存已刷新' }
+      data: { confirm: '确定刷新产品、新闻列表和新闻分类缓存，并重新预热相关数据吗？', success: '数据缓存已刷新' },
+      assets: { confirm: '确定清空全站 CDN 缓存，并预热首页资源、产品、新闻列表和新闻分类数据吗？刷新后部分资源首次访问可能需要回源。', success: '全站资源缓存已刷新' }
     } satisfies Record<PortalCacheMode, { confirm: string; success: string }>
 
     if (!window.confirm(labels[mode].confirm)) return

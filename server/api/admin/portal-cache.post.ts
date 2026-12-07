@@ -2,6 +2,7 @@ import * as CdnClient from 'tencentcloud-sdk-nodejs-cdn/tencentcloud/services/cd
 import { homepagePreheatUrls } from '../../utils/portal-preheat'
 
 type SyncMode = 'data' | 'assets'
+const dataPreheatPaths = ['/products', '/news', '/api/products', '/api/news', '/api/news-categories']
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -45,10 +46,10 @@ export default defineApiHandler(async (event) => {
     let preheatUrls: string[] = []
 
     if (mode === 'data') {
-      const paths = ['/products', '/news', '/sitemap.xml', '/api/products', '/api/news']
+      const paths = ['/products', '/news', '/sitemap.xml', '/api/products', '/api/news', '/api/news-categories']
       const urls = [...new Set(paths.map(path => new URL(path, origin).toString()))]
       refreshed = urls.length
-      preheatUrls = ['/products', '/news', '/api/products', '/api/news']
+      preheatUrls = dataPreheatPaths
         .map(path => new URL(path, origin).toString())
 
       for (const batch of chunks(urls, 100)) {
@@ -81,7 +82,10 @@ export default defineApiHandler(async (event) => {
       if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
         throw new Error(`Cannot read portal homepage: HTTP ${response.status}`)
       }
-      preheatUrls = homepagePreheatUrls(await response.text(), origin)
+      preheatUrls = [...new Set([
+        ...homepagePreheatUrls(await response.text(), origin),
+        ...dataPreheatPaths.map(path => new URL(path, origin).toString())
+      ])]
       if (preheatUrls.length < 2) throw new Error('Portal homepage has no preheatable resources')
     }
 
