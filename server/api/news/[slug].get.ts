@@ -27,7 +27,7 @@ export default defineApiHandler(async (event) => {
     ...mapNews(row),
     category: {
       slug: category.slug,
-      name: { en: category.name_en, zh: category.name_zh }
+      name: { en: category.name_en, zh: category.name_zh, ru: category.name_ru, es: category.name_es }
     }
   }
 })

@@ -36,9 +36,9 @@
           <UFormField :label="'英文名称'" name="nameEn" required>
             <UInput v-model="form.nameEn" class="w-full" />
           </UFormField>
-          <UFormField :label="'中文名称'" name="nameZh" required>
-            <UInput v-model="form.nameZh" class="w-full" />
-          </UFormField>
+          <UFormField :label="'中文名称'" name="nameZh" required><UInput v-model="form.nameZh" class="w-full" /></UFormField>
+          <UFormField :label="'俄文名称'" name="nameRu" required><UInput v-model="form.nameRu" class="w-full" /></UFormField>
+          <UFormField :label="'西班牙文名称'" name="nameEs" required><UInput v-model="form.nameEs" class="w-full" /></UFormField>
           <UFormField class="col-span-2" :label="'排序'" name="sortOrder">
             <UInput v-model.number="form.sortOrder" type="number" class="w-full" />
           </UFormField>
@@ -58,7 +58,7 @@ definePageMeta({
   layout: 'admin'
 })
 
-type Localized = { en: string; zh: string }
+type Localized = { en: string; zh: string; ru: string; es: string }
 
 type CategoryItem = {
   id: number
@@ -77,6 +77,8 @@ const emptyForm = () => ({
   slug: '',
   nameEn: '',
   nameZh: '',
+  nameRu: '',
+  nameEs: '',
   sortOrder: 0,
 })
 
@@ -120,6 +122,8 @@ function startEdit(item: CategoryItem) {
     slug: item.slug,
     nameEn: item.name.en,
     nameZh: item.name.zh,
+    nameRu: item.name.ru,
+    nameEs: item.name.es,
     sortOrder: item.sortOrder,
   })
   formOpen.value = true
@@ -133,6 +137,8 @@ function validateForm() {
   const errors = []
   if (!form.nameEn.trim()) errors.push({ name: 'nameEn', message: '请填写英文名称。' })
   if (!form.nameZh.trim()) errors.push({ name: 'nameZh', message: '请填写中文名称。' })
+  if (!form.nameRu.trim()) errors.push({ name: 'nameRu', message: '请填写俄文名称。' })
+  if (!form.nameEs.trim()) errors.push({ name: 'nameEs', message: '请填写西班牙文名称。' })
   return errors
 }
 
@@ -140,6 +146,8 @@ async function save() {
   const payload = {
     nameEn: form.nameEn,
     nameZh: form.nameZh,
+    nameRu: form.nameRu,
+    nameEs: form.nameEs,
     sortOrder: Number(form.sortOrder) || 0
   }
 

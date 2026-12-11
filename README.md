@@ -1,12 +1,12 @@
 # Cerotd Admin
 
-独立 Nuxt 后台，界面固定中文；MySQL 保存产品、新闻的中英文内容及询盘，图片上传到腾讯云 COS。生产环境使用 Docker，容器监听 8080 端口。
+独立 Nuxt 后台，界面固定中文；MySQL 保存产品、新闻的英文、中文、俄文、西班牙文内容及询盘，图片上传到腾讯云 COS。生产环境使用 Docker，容器监听 8080 端口。
 
-1. 在 MySQL 8 执行 `database-schema.sql`。
+1. 新库在 MySQL 8.0.13+ 执行 `database-schema.sql`，其中包含四种语言的字段和固定产品分类翻译。
 2. 复制 `.env.example` 为 `.env`，填写数据库、后台令牌、COS 和门户来源域名。`NUXT_PORTAL_ORIGIN` 与 `NUXT_PUBLIC_PORTAL_ORIGIN` 应设置为 `https://www.cerotd.com`。
 3. 安装依赖后运行 `npm run dev`，访问 `/`。
 
-产品与分类数据已导入 MySQL，产品图片存于腾讯云 COS 的 `cerotd/` 目录。页面文案跟随门户代码维护。
+产品与分类数据已导入 MySQL，产品图片存于腾讯云 COS 的 `cerotd/` 目录。页面文案跟随门户代码维护。四种语言的动态内容独立维护，不回退到英文；初始化脚本包含固定产品分类翻译，产品、新闻及新闻分类的俄文、西班牙文内容需在后台录入。
 
 Web 在 `shared/product-categories.ts` 中固定产品分类；后台从 MySQL 读取分类供查看和产品选择，不提供分类新增、编辑或删除。两端分类 slug 应保持一致；调整分类时需同步修改 Web 配置和数据库。
 

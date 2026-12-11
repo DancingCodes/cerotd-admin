@@ -1,6 +1,8 @@
 type UpdateNewsCategoryBody = {
   nameEn?: string
   nameZh?: string
+  nameRu?: string
+  nameEs?: string
   sortOrder?: number
 }
 
@@ -20,15 +22,17 @@ export default defineApiHandler(async (event) => {
   const body = await readBody<UpdateNewsCategoryBody>(event)
   const nameEn = body.nameEn?.trim() ?? current.name_en
   const nameZh = body.nameZh?.trim() ?? current.name_zh
+  const nameRu = body.nameRu?.trim() ?? current.name_ru
+  const nameEs = body.nameEs?.trim() ?? current.name_es
   const sortOrder = body.sortOrder === undefined ? current.sort_order : Number(body.sortOrder)
 
-  if (!nameEn || !nameZh) {
-    throw createError({ statusCode: 500, statusMessage: '请填写英文名称和中文名称。' })
+  if (!nameEn || !nameZh || !nameRu || !nameEs) {
+    throw createError({ statusCode: 500, statusMessage: '请填写四种语言的分类名称。' })
   }
 
   await mysqlDb.execute(`UPDATE news_categories
-       SET name_en = ?, name_zh = ?, sort_order = ?, updated_at = UTC_TIMESTAMP()
-       WHERE id = ?`, [nameEn, nameZh, sortOrder, current.id])
+       SET name_en = ?, name_zh = ?, name_ru = ?, name_es = ?, sort_order = ?, updated_at = UTC_TIMESTAMP()
+       WHERE id = ?`, [nameEn, nameZh, nameRu, nameEs, sortOrder, current.id])
   const updated = await mysqlDb.one<NewsCategoryRow>('SELECT * FROM news_categories WHERE id = ?', [current.id])
 
   if (!updated) {

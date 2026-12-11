@@ -60,6 +60,8 @@
           <UFormField :label="'中文名称'" name="nameZh" required>
             <UInput v-model="form.nameZh" class="w-full" />
           </UFormField>
+          <UFormField :label="'俄文名称'" name="nameRu" required><UInput v-model="form.nameRu" class="w-full" /></UFormField>
+          <UFormField :label="'西班牙文名称'" name="nameEs" required><UInput v-model="form.nameEs" class="w-full" /></UFormField>
           <UFormField :label="'所属分类'" name="categorySlug" required>
             <USelect v-model="form.categorySlug" :items="productCategoryOptions" class="w-full" />
           </UFormField>
@@ -69,15 +71,15 @@
           <UFormField class="min-w-0 lg:col-span-2" :label="'英文摘要'" name="summaryEn">
             <UTextarea v-model="form.summaryEn" class="w-full" :rows="2" />
           </UFormField>
-          <UFormField class="min-w-0 lg:col-span-2" :label="'中文摘要'" name="summaryZh">
-            <UTextarea v-model="form.summaryZh" class="w-full" :rows="2" />
-          </UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'中文摘要'" name="summaryZh"><UTextarea v-model="form.summaryZh" class="w-full" :rows="2" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'俄文摘要'" name="summaryRu"><UTextarea v-model="form.summaryRu" class="w-full" :rows="2" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'西班牙文摘要'" name="summaryEs"><UTextarea v-model="form.summaryEs" class="w-full" :rows="2" /></UFormField>
           <UFormField class="min-w-0 lg:col-span-2" :label="'英文详情'" name="descriptionEn">
             <UTextarea v-model="form.descriptionEn" class="w-full" :rows="4" />
           </UFormField>
-          <UFormField class="min-w-0 lg:col-span-2" :label="'中文详情'" name="descriptionZh">
-            <UTextarea v-model="form.descriptionZh" class="w-full" :rows="4" />
-          </UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'中文详情'" name="descriptionZh"><UTextarea v-model="form.descriptionZh" class="w-full" :rows="4" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'俄文详情'" name="descriptionRu"><UTextarea v-model="form.descriptionRu" class="w-full" :rows="4" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'西班牙文详情'" name="descriptionEs"><UTextarea v-model="form.descriptionEs" class="w-full" :rows="4" /></UFormField>
           <div class="min-w-0 lg:col-span-2">
             <div class="mb-1.5 text-3.25 font-semibold text-gray-600">{{ '封面' }}</div>
             <UFileUpload :model-value="coverUploadItem" :accept="ADMIN_IMAGE_ACCEPT"
@@ -93,9 +95,9 @@
           <UFormField class="min-w-0 lg:col-span-2" :label="'英文规格（每行一条）'" name="specsEnText">
             <UTextarea v-model="form.specsEnText" class="w-full" :rows="3" />
           </UFormField>
-          <UFormField class="min-w-0 lg:col-span-2" :label="'中文规格（每行一条）'" name="specsZhText">
-            <UTextarea v-model="form.specsZhText" class="w-full" :rows="3" />
-          </UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'中文规格（每行一条）'" name="specsZhText"><UTextarea v-model="form.specsZhText" class="w-full" :rows="3" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'俄文规格（每行一条）'" name="specsRuText"><UTextarea v-model="form.specsRuText" class="w-full" :rows="3" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'西班牙文规格（每行一条）'" name="specsEsText"><UTextarea v-model="form.specsEsText" class="w-full" :rows="3" /></UFormField>
           <div class="col-span-full flex justify-end gap-2">
             <UButton color="neutral" variant="ghost" :disabled="saving" @click="closeForm">{{ '取消' }}</UButton>
             <UButton type="submit" :loading="saving" :disabled="uploadingCover || uploadingImages">{{ '保存' }}</UButton>
@@ -113,7 +115,7 @@ definePageMeta({
   layout: 'admin'
 })
 
-type Localized = { en: string; zh: string }
+type Localized = { en: string; zh: string; ru: string; es: string }
 
 type CategoryItem = {
   slug: string
@@ -129,7 +131,7 @@ type ProductItem = {
   description: Localized
   coverUrl: string | null
   images: string[]
-  specs: { en: string[]; zh: string[] }
+  specs: { en: string[]; zh: string[]; ru: string[]; es: string[] }
   isPublished: boolean
 }
 
@@ -177,14 +179,22 @@ type ProductForm = {
   categorySlug: string
   nameEn: string
   nameZh: string
+  nameRu: string
+  nameEs: string
   summaryEn: string
   summaryZh: string
+  summaryRu: string
+  summaryEs: string
   descriptionEn: string
   descriptionZh: string
+  descriptionRu: string
+  descriptionEs: string
   coverUrl: string
   images: string[]
   specsEnText: string
   specsZhText: string
+  specsRuText: string
+  specsEsText: string
   isPublished: boolean
 }
 
@@ -193,14 +203,22 @@ const emptyForm = (): ProductForm => ({
   categorySlug: '',
   nameEn: '',
   nameZh: '',
+  nameRu: '',
+  nameEs: '',
   summaryEn: '',
   summaryZh: '',
+  summaryRu: '',
+  summaryEs: '',
   descriptionEn: '',
   descriptionZh: '',
+  descriptionRu: '',
+  descriptionEs: '',
   coverUrl: '',
   images: [],
   specsEnText: '',
   specsZhText: '',
+  specsRuText: '',
+  specsEsText: '',
   isPublished: true,
 })
 
@@ -294,14 +312,22 @@ function startEdit(item: ProductItem) {
     categorySlug: item.category?.slug || '',
     nameEn: item.name.en,
     nameZh: item.name.zh,
+    nameRu: item.name.ru,
+    nameEs: item.name.es,
     summaryEn: item.summary.en,
     summaryZh: item.summary.zh,
+    summaryRu: item.summary.ru,
+    summaryEs: item.summary.es,
     descriptionEn: item.description.en,
     descriptionZh: item.description.zh,
+    descriptionRu: item.description.ru,
+    descriptionEs: item.description.es,
     coverUrl: item.coverUrl || '',
     images: [...item.images],
     specsEnText: item.specs.en.join('\n'),
     specsZhText: item.specs.zh.join('\n'),
+    specsRuText: item.specs.ru.join('\n'),
+    specsEsText: item.specs.es.join('\n'),
     isPublished: item.isPublished,
   })
   formOpen.value = true
@@ -315,6 +341,8 @@ function validateForm() {
   const errors = []
   if (!form.nameEn.trim()) errors.push({ name: 'nameEn', message: '请填写英文名称。' })
   if (!form.nameZh.trim()) errors.push({ name: 'nameZh', message: '请填写中文名称。' })
+  if (!form.nameRu.trim()) errors.push({ name: 'nameRu', message: '请填写俄文名称。' })
+  if (!form.nameEs.trim()) errors.push({ name: 'nameEs', message: '请填写西班牙文名称。' })
   if (!form.categorySlug.trim()) errors.push({ name: 'categorySlug', message: '请选择分类。' })
   return errors
 }
@@ -326,14 +354,22 @@ async function save() {
     categorySlug: form.categorySlug,
     nameEn: form.nameEn,
     nameZh: form.nameZh,
+    nameRu: form.nameRu,
+    nameEs: form.nameEs,
     summaryEn: form.summaryEn,
     summaryZh: form.summaryZh,
+    summaryRu: form.summaryRu,
+    summaryEs: form.summaryEs,
     descriptionEn: form.descriptionEn,
     descriptionZh: form.descriptionZh,
+    descriptionRu: form.descriptionRu,
+    descriptionEs: form.descriptionEs,
     coverUrl: form.coverUrl || null,
     images: form.images,
     specsEn: linesToArray(form.specsEnText),
     specsZh: linesToArray(form.specsZhText),
+    specsRu: linesToArray(form.specsRuText),
+    specsEs: linesToArray(form.specsEsText),
     isPublished: form.isPublished,
   }
 

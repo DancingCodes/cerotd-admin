@@ -1,6 +1,8 @@
 type CreateNewsCategoryBody = {
   nameEn?: string
   nameZh?: string
+  nameRu?: string
+  nameEs?: string
   sortOrder?: number
 }
 
@@ -10,8 +12,10 @@ export default defineApiHandler(async (event) => {
 
   const nameEn = body.nameEn?.trim() || ''
   const nameZh = body.nameZh?.trim() || ''
-  if (!nameEn || !nameZh) {
-    throw createError({ statusCode: 500, statusMessage: '请填写英文名称和中文名称。' })
+  const nameRu = body.nameRu?.trim() || ''
+  const nameEs = body.nameEs?.trim() || ''
+  if (!nameEn || !nameZh || !nameRu || !nameEs) {
+    throw createError({ statusCode: 500, statusMessage: '请填写四种语言的分类名称。' })
   }
 
   const allocated = await allocateUniqueSlug(mysqlDb, 'news_categories', nameEn, 'news-category')
@@ -19,8 +23,8 @@ export default defineApiHandler(async (event) => {
 
   const sortOrder = Number.isFinite(body.sortOrder) ? Number(body.sortOrder) : 0
 
-  const result = await mysqlDb.execute(`INSERT INTO news_categories (slug, name_en, name_zh, sort_order)
-       VALUES (?, ?, ?, ?)`, [slug, nameEn, nameZh, sortOrder])
+  const result = await mysqlDb.execute(`INSERT INTO news_categories (slug, name_en, name_zh, name_ru, name_es, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?)`, [slug, nameEn, nameZh, nameRu, nameEs, sortOrder])
   const inserted = await mysqlDb.one<NewsCategoryRow>('SELECT * FROM news_categories WHERE id = ?', [result.insertId])
 
   if (!inserted) {

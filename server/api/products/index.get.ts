@@ -27,9 +27,9 @@ export default defineApiHandler(async (event) => {
   }
 
   if (q) {
-    where.push('(p.name_en LIKE ? OR p.name_zh LIKE ? OR p.slug LIKE ?)')
+    where.push('(p.name_en LIKE ? OR p.name_zh LIKE ? OR p.name_ru LIKE ? OR p.name_es LIKE ? OR p.slug LIKE ?)')
     const like = '%' + q + '%'
-    binds.push(like, like, like)
+    binds.push(like, like, like, like, like)
   }
 
   const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''

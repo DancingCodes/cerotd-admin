@@ -2,8 +2,12 @@ type CreateNewsBody = {
   category?: string
   titleEn?: string
   titleZh?: string
+  titleRu?: string
+  titleEs?: string
   bodyEn?: string
   bodyZh?: string
+  bodyRu?: string
+  bodyEs?: string
   coverUrl?: string | null
   images?: string[]
   isPublished?: boolean
@@ -16,8 +20,10 @@ export default defineApiHandler(async (event) => {
 
   const titleEn = body.titleEn?.trim() || ''
   const titleZh = body.titleZh?.trim() || ''
-  if (!titleEn || !titleZh) {
-    throw createError({ statusCode: 500, statusMessage: '请填写英文标题和中文标题。' })
+  const titleRu = body.titleRu?.trim() || ''
+  const titleEs = body.titleEs?.trim() || ''
+  if (!titleEn || !titleZh || !titleRu || !titleEs) {
+    throw createError({ statusCode: 500, statusMessage: '请填写四种语言的新闻标题。' })
   }
 
   let category = (body.category?.trim() || '').toLowerCase()
@@ -42,9 +48,9 @@ export default defineApiHandler(async (event) => {
   }
 
   const inserted = await mysqlDb.execute(`INSERT INTO news (
-        slug, category, title_en, title_zh, body_en, body_zh,
+        slug, category, title_en, title_zh, title_ru, title_es, body_en, body_zh, body_ru, body_es,
         cover_url, images_json, is_published, published_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [slug, category, titleEn, titleZh, body.bodyEn?.trim() || '', body.bodyZh?.trim() || '', coverUrl, JSON.stringify(images), isPublished, publishedAt])
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [slug, category, titleEn, titleZh, titleRu, titleEs, body.bodyEn?.trim() || '', body.bodyZh?.trim() || '', body.bodyRu?.trim() || '', body.bodyEs?.trim() || '', coverUrl, JSON.stringify(images), isPublished, publishedAt])
 
   if (!inserted) {
     throw createError({ statusCode: 500, statusMessage: '创建新闻失败。' })

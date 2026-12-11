@@ -23,7 +23,7 @@ export default defineApiHandler(async (event) => {
   const email = clean(body.email)
   const phone = clean(body.phone)
   const message = clean(body.message)
-  const locale = clean(body.locale) === 'zh' ? 'zh' : 'en'
+  const locale = ['en', 'zh', 'ru', 'es'].includes(clean(body.locale)) ? clean(body.locale) : 'en'
 
   if (!name) {
     throw createError({ statusCode: 500, statusMessage: '姓名不能为空。' })

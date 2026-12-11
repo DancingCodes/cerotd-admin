@@ -63,9 +63,9 @@
           <UFormField :label="'英文标题'" name="titleEn" required>
             <UInput v-model="form.titleEn" class="w-full" />
           </UFormField>
-          <UFormField :label="'中文标题'" name="titleZh" required>
-            <UInput v-model="form.titleZh" class="w-full" />
-          </UFormField>
+          <UFormField :label="'中文标题'" name="titleZh" required><UInput v-model="form.titleZh" class="w-full" /></UFormField>
+          <UFormField :label="'俄文标题'" name="titleRu" required><UInput v-model="form.titleRu" class="w-full" /></UFormField>
+          <UFormField :label="'西班牙文标题'" name="titleEs" required><UInput v-model="form.titleEs" class="w-full" /></UFormField>
           <UFormField :label="'分类'" name="category" required>
             <USelect v-model="form.category" :items="newsCategoryOptions" class="w-full" />
           </UFormField>
@@ -80,9 +80,9 @@
           <UFormField class="min-w-0 lg:col-span-2" :label="'英文正文'" name="bodyEn">
             <UTextarea v-model="form.bodyEn" class="w-full" :rows="10" />
           </UFormField>
-          <UFormField class="min-w-0 lg:col-span-2" :label="'中文正文'" name="bodyZh">
-            <UTextarea v-model="form.bodyZh" class="w-full" :rows="10" />
-          </UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'中文正文'" name="bodyZh"><UTextarea v-model="form.bodyZh" class="w-full" :rows="10" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'俄文正文'" name="bodyRu"><UTextarea v-model="form.bodyRu" class="w-full" :rows="10" /></UFormField>
+          <UFormField class="min-w-0 lg:col-span-2" :label="'西班牙文正文'" name="bodyEs"><UTextarea v-model="form.bodyEs" class="w-full" :rows="10" /></UFormField>
           <div class="col-span-full">
             <div class="mb-1.5 text-3.25 font-semibold text-gray-600">图片</div>
             <UFileUpload :model-value="imageUploadItems" :accept="ADMIN_IMAGE_ACCEPT" multiple
@@ -106,7 +106,7 @@ definePageMeta({
   layout: 'admin'
 })
 
-type Localized = { en: string; zh: string }
+type Localized = { en: string; zh: string; ru: string; es: string }
 
 type NewsItem = {
   id: number
@@ -169,9 +169,13 @@ const form = reactive({
   slug: '',
   titleEn: '',
   titleZh: '',
+  titleRu: '',
+  titleEs: '',
   category: 'company',
   bodyEn: '',
   bodyZh: '',
+  bodyRu: '',
+  bodyEs: '',
   coverUrl: '',
   images: [] as string[],
   publishedAt: '',
@@ -222,9 +226,13 @@ function resetForm() {
     slug: '',
     titleEn: '',
     titleZh: '',
+    titleRu: '',
+    titleEs: '',
     category: '',
     bodyEn: '',
     bodyZh: '',
+    bodyRu: '',
+    bodyEs: '',
     coverUrl: '',
     images: [],
     publishedAt: toLocalInput(new Date().toISOString()),
@@ -299,9 +307,13 @@ function startEdit(item: NewsItem) {
     slug: item.slug,
     titleEn: item.title.en,
     titleZh: item.title.zh,
+    titleRu: item.title.ru,
+    titleEs: item.title.es,
     category: item.category,
     bodyEn: item.body.en,
     bodyZh: item.body.zh,
+    bodyRu: item.body.ru,
+    bodyEs: item.body.es,
     coverUrl: item.coverUrl || '',
     images: [...item.images],
     publishedAt: toLocalInput(item.publishedAt),
@@ -318,6 +330,8 @@ function validateForm() {
   const errors = []
   if (!form.titleEn.trim()) errors.push({ name: 'titleEn', message: '请填写英文标题。' })
   if (!form.titleZh.trim()) errors.push({ name: 'titleZh', message: '请填写中文标题。' })
+  if (!form.titleRu.trim()) errors.push({ name: 'titleRu', message: '请填写俄文标题。' })
+  if (!form.titleEs.trim()) errors.push({ name: 'titleEs', message: '请填写西班牙文标题。' })
   if (!form.category.trim()) errors.push({ name: 'category', message: '请选择分类。' })
   if (!form.coverUrl.trim()) errors.push({ name: 'coverUrl', message: '请上传封面。' })
   return errors
@@ -330,8 +344,12 @@ async function save() {
     category: form.category,
     titleEn: form.titleEn,
     titleZh: form.titleZh,
+    titleRu: form.titleRu,
+    titleEs: form.titleEs,
     bodyEn: form.bodyEn,
     bodyZh: form.bodyZh,
+    bodyRu: form.bodyRu,
+    bodyEs: form.bodyEs,
     coverUrl: form.coverUrl || null,
     images: form.images,
     publishedAt: fromLocalInput(form.publishedAt),

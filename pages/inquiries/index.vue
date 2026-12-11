@@ -25,6 +25,7 @@
         <template #message-cell="{ row }">
           <p class="whitespace-pre-wrap text-sm text-gray-700">{{ row.original.message }}</p>
         </template>
+        <template #locale-cell="{ row }">{{ ({ en: 'English', zh: '中文', ru: 'Русский', es: 'Español' } as Record<string, string>)[row.original.locale] || row.original.locale }}</template>
         <template #createdAt-cell="{ row }">{{ formatDateTime(row.original.createdAt) }}</template>
         <template #status-cell="{ row }">
           <UBadge :color="row.original.isRead ? 'neutral' : 'primary'" variant="subtle">
@@ -56,7 +57,7 @@ import type { TableColumn } from '@nuxt/ui'
 
 definePageMeta({ layout: 'admin' })
 
-type InquiryItem = { id: number; name: string; company: string; email: string; phone: string; message: string; isRead: boolean; createdAt: string }
+type InquiryItem = { id: number; name: string; company: string; email: string; phone: string; message: string; locale: string; isRead: boolean; createdAt: string }
 type StatusFilter = 'all' | 'unread' | 'read'
 type RangeFilter = 'all' | 'today' | '7d' | '30d'
 
@@ -73,6 +74,7 @@ const columns: TableColumn<InquiryItem>[] = [
   { accessorKey: 'name', header: '姓名' },
   { id: 'contact', header: '邮箱' },
   { id: 'message', header: '留言内容' },
+  { accessorKey: 'locale', header: '语言' },
   { accessorKey: 'createdAt', header: '提交时间' },
   { id: 'status', header: '状态' },
   { id: 'actions', header: '' }
