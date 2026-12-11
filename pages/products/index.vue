@@ -68,7 +68,7 @@
           <UFormField :label="'已发布'" name="isPublished">
             <USelect v-model="form.isPublished" :items="publishOptions" class="w-full" />
           </UFormField>
-          <UFormField class="min-w-0 lg:col-span-2" :label="'英文摘要'" name="summaryEn">
+          <UFormField class="min-w-0 lg:col-span-2 lg:col-start-1" :label="'英文摘要'" name="summaryEn">
             <UTextarea v-model="form.summaryEn" class="w-full" :rows="2" />
           </UFormField>
           <UFormField class="min-w-0 lg:col-span-2" :label="'中文摘要'" name="summaryZh"><UTextarea v-model="form.summaryZh" class="w-full" :rows="2" /></UFormField>
