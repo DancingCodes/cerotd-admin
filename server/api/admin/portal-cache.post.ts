@@ -2,7 +2,9 @@ import * as CdnClient from 'tencentcloud-sdk-nodejs-cdn/tencentcloud/services/cd
 import { homepagePreheatUrls } from '../../utils/portal-preheat'
 
 type SyncMode = 'data' | 'assets'
-const dataPreheatPaths = ['/products', '/news', '/api/products', '/api/news', '/api/news-categories']
+const dataPagePaths = ['/products', '/news', '/zh/products', '/zh/news', '/ru/products', '/ru/news', '/es/products', '/es/news']
+const localizedHomePaths = ['/', '/zh', '/ru', '/es']
+const dataPreheatPaths = [...dataPagePaths, '/api/products', '/api/news', '/api/news-categories']
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -46,7 +48,7 @@ export default defineApiHandler(async (event) => {
     let preheatUrls: string[] = []
 
     if (mode === 'data') {
-      const paths = ['/products', '/news', '/sitemap.xml', '/api/products', '/api/news', '/api/news-categories']
+      const paths = [...dataPagePaths, '/sitemap.xml', '/api/products', '/api/news', '/api/news-categories']
       const urls = [...new Set(paths.map(path => new URL(path, origin).toString()))]
       refreshed = urls.length
       preheatUrls = dataPreheatPaths
@@ -84,6 +86,7 @@ export default defineApiHandler(async (event) => {
       }
       preheatUrls = [...new Set([
         ...homepagePreheatUrls(await response.text(), origin),
+        ...localizedHomePaths.map(path => new URL(path, origin).toString()),
         ...dataPreheatPaths.map(path => new URL(path, origin).toString())
       ])]
       if (preheatUrls.length < 2) throw new Error('Portal homepage has no preheatable resources')
